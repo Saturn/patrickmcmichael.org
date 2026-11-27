@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
 import { SITE_TITLE } from '../consts';
 
 interface Props {
@@ -15,11 +17,14 @@ const { home = false } = Astro.props;
 			<>
 				<h1>{SITE_TITLE}</h1>
 				<div class="bio">
-					<p>
-						Written by <strong>Patrick McMichael</strong>.
-						<br />
-						Software developer.
-					</p>
+					<div class="author">
+						<Image src={avatar} width={112} alt="" />
+						<p>
+							Written by <strong>Patrick McMichael</strong>.
+							<br />
+							Software developer.
+						</p>
+					</div>
 					<nav>
 						<a href="https://github.com/saturn">GitHub</a>
 						<a href="https://www.linkedin.com/in/patrick-mcmichael">LinkedIn</a>
@@ -47,6 +52,19 @@ const { home = false } = Astro.props;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem 1.5rem;
+	}
+	.author {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.author img {
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		object-fit: cover;
+		/* The bright part of the image sits right of centre */
+		object-position: 62% 50%;
 	}
 	.bio p {
 		margin: 0;
