@@ -12,39 +12,106 @@ const { home = false } = Astro.props;
 ---
 
 <header>
-	{
-		home ? (
-			<>
+	<div class="top">
+		{
+			home ? (
 				<h1>{SITE_TITLE}</h1>
-				<div class="bio">
-					<div class="author">
-						<Image src={avatar} width={112} alt="" />
-						<p>
-							Written by <strong>Patrick McMichael</strong>.
-							<br />
-							Software developer.
-						</p>
-					</div>
-					<nav>
-						<a href="https://github.com/saturn">GitHub</a>
-						<a href="https://www.linkedin.com/in/patrick-mcmichael">LinkedIn</a>
-					</nav>
+			) : (
+				<a class="home-link" href="/">
+					{SITE_TITLE}
+				</a>
+			)
+		}
+		<button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+			<svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+			</svg>
+			<svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+				<circle cx="12" cy="12" r="4"></circle>
+				<path
+					d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+				></path>
+			</svg>
+		</button>
+	</div>
+	{
+		home && (
+			<div class="bio">
+				<div class="author">
+					<Image src={avatar} width={112} alt="" />
+					<p>
+						Written by <strong>Patrick McMichael</strong>.
+						<br />
+						Software developer.
+					</p>
 				</div>
-			</>
-		) : (
-			<a class="home-link" href="/">
-				{SITE_TITLE}
-			</a>
+				<nav>
+					<a href="https://github.com/saturn">GitHub</a>
+					<a href="https://www.linkedin.com/in/patrick-mcmichael">LinkedIn</a>
+				</nav>
+			</div>
 		)
 	}
 </header>
+
+<script>
+	document.querySelector('.theme-toggle')?.addEventListener('click', () => {
+		const root = document.documentElement;
+		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		root.dataset.theme = next;
+		try {
+			localStorage.setItem('theme', next);
+		} catch {}
+	});
+</script>
 
 <style>
 	header {
 		margin-bottom: 3rem;
 	}
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
 	h1 {
-		margin-bottom: 1.5rem;
+		margin: 0;
+	}
+	.home-link {
+		font-family: var(--font-heading);
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.theme-toggle {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		background: none;
+		color: var(--muted);
+		cursor: pointer;
+	}
+	.theme-toggle:hover {
+		color: var(--heading);
+	}
+	.theme-toggle svg {
+		width: 1.1rem;
+		height: 1.1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	/* Moon offers dark mode; sun offers light mode. */
+	:global([data-theme='dark']) .icon-moon,
+	:global(:root:not([data-theme='dark'])) .icon-sun {
+		display: none;
 	}
 	.bio {
 		display: flex;
@@ -52,6 +119,7 @@ const { home = false } = Astro.props;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem 1.5rem;
+		margin-top: 1.5rem;
 	}
 	.author {
 		display: flex;
@@ -72,10 +140,5 @@ const { home = false } = Astro.props;
 	nav {
 		display: flex;
 		gap: 1rem;
-	}
-	.home-link {
-		font-family: var(--font-heading);
-		font-weight: 700;
-		text-decoration: none;
 	}
 </style>

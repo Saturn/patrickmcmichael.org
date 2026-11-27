@@ -1,6 +1,8 @@
 /* Site-wide styles. Single narrow column, serif body, sans headings. */
 
 :root {
+	color-scheme: light;
+	--bg: #fff;
 	--text: #2e353f;
 	--heading: #1a1d23;
 	--muted: #6b7280;
@@ -14,6 +16,18 @@
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* Set on <html> by the script in BaseHead.astro and the header toggle. */
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--bg: #16181d;
+	--text: #d4d7dd;
+	--heading: #f1f3f5;
+	--muted: #9aa1ab;
+	--accent: #6cb6ff;
+	--border: #2e323a;
+	--code-bg: #262a31;
+}
+
 *,
 *::before,
 *::after {
@@ -24,7 +38,7 @@ body {
 	max-width: 42rem;
 	margin: 0 auto;
 	padding: 2.5rem 1.25rem;
-	background: #fff;
+	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font-body);
 	font-size: 1.0625rem;

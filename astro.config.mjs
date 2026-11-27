@@ -19,5 +19,15 @@ export default defineConfig({
         '/flask-google-login/': '/blog/flask-google-login/',
         '/wfh-fitbit-steps/': '/blog/wfh-fitbit-steps/',
     },
-    integrations: [expressiveCode(), mdx(), sitemap(), preact()],
+    integrations: [
+        expressiveCode({
+            // Follow the site's theme toggle (data-theme on <html>), not the OS setting
+            themes: ['github-light', 'github-dark'],
+            useDarkModeMediaQuery: false,
+            themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
+        }),
+        mdx(),
+        sitemap(),
+        preact(),
+    ],
 });
