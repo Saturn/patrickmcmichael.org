@@ -5,9 +5,14 @@ import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Link = { href: string; title: string };
+type Props = CollectionEntry<'blog'>['data'] & {
+	minutesRead?: number;
+	newer?: Link;
+	older?: Link;
+};
 
-const { title, description, pubDate, updatedDate } = Astro.props;
+const { title, description, pubDate, updatedDate, minutesRead, newer, older } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,9 +23,9 @@ const { title, description, pubDate, updatedDate } = Astro.props;
 	<body>
 		<Header />
 		<main>
-			<article>
+			<article class="prose">
 				<h1>{title}</h1>
-				<p class="date">
+				<p class="meta">
 					<FormattedDate date={pubDate} />
 					{
 						updatedDate && (
@@ -29,21 +34,99 @@ const { title, description, pubDate, updatedDate } = Astro.props;
 							</>
 						)
 					}
+					{minutesRead && <> · {minutesRead} min read</>}
 				</p>
 				<slot />
+				{
+					(newer || older) && (
+						<nav class="post-nav" aria-label="More posts">
+							{older && (
+								<a class="older" href={older.href}>
+									<span>← Older</span>
+									{older.title}
+								</a>
+							)}
+							{newer && (
+								<a class="newer" href={newer.href}>
+									<span>Newer →</span>
+									{newer.title}
+								</a>
+							)}
+						</nav>
+					)
+				}
+				<p class="all-posts"><a href="/">← All posts</a></p>
 			</article>
 		</main>
 		<Footer />
 	</body>
 </html>
 
+<script>
+	// Add a "#" link to each post heading (they already have ids) for sharing a section
+	for (const h of document.querySelectorAll('.prose :is(h2, h3, h4, h5, h6)[id]')) {
+		const a = document.createElement('a');
+		a.href = `#${h.id}`;
+		a.className = 'heading-link';
+		a.textContent = '#';
+		a.setAttribute('aria-label', `Link to section: ${h.textContent}`);
+		h.prepend(a);
+	}
+</script>
+
 <style>
 	h1 {
 		margin-bottom: 0.5rem;
 	}
-	.date {
+	.meta {
 		margin: 0 0 2.5rem;
 		color: var(--muted);
 		font-family: var(--font-heading);
+	}
+	.post-nav {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--border);
+		font-family: var(--font-heading);
+	}
+	.post-nav a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		text-decoration: none;
+		line-height: 1.3;
+	}
+	.post-nav a:hover {
+		text-decoration: underline;
+	}
+	.post-nav span {
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+	.newer {
+		grid-column: 2;
+		text-align: right;
+	}
+	.all-posts {
+		margin-top: 2rem;
+		font-family: var(--font-heading);
+	}
+	.all-posts a {
+		text-decoration: none;
+	}
+	.all-posts a:hover {
+		text-decoration: underline;
+	}
+	@media (max-width: 600px) {
+		.post-nav {
+			grid-template-columns: 1fr;
+		}
+		.newer {
+			grid-column: 1;
+			text-align: left;
+		}
 	}
 </style>

@@ -4,18 +4,30 @@ import { isPublished } from '../../content.config';
 import BlogPost from '../../layouts/BlogPost.astro';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog', isPublished);
-	return posts.map((post) => ({
+	// Newest first, so the next item in the list is the older post
+	const posts = (await getCollection('blog', isPublished)).sort(
+		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+	);
+	const link = (post?: CollectionEntry<'blog'>) =>
+		post && { href: `/blog/${post.id}/`, title: post.data.title };
+
+	return posts.map((post, i) => ({
 		params: { slug: post.id },
-		props: post,
+		props: { post, newer: link(posts[i - 1]), older: link(posts[i + 1]) },
 	}));
 }
-type Props = CollectionEntry<'blog'>;
 
-const post = Astro.props;
+type Link = { href: string; title: string };
+type Props = { post: CollectionEntry<'blog'>; newer?: Link; older?: Link };
+
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
+
+// Rough reading time from the Markdown, ignoring code blocks
+const words = (post.body ?? '').replace(/```[\s\S]*?```/g, '').split(/\s+/).filter(Boolean).length;
+const minutesRead = Math.max(1, Math.round(words / 200));
 ---
 
-<BlogPost {...post.data}>
+<BlogPost {...post.data} minutesRead={minutesRead} newer={newer} older={older}>
 	<Content />
 </BlogPost>

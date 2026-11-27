@@ -20,14 +20,20 @@ In order to use the Fitbit API you will need to create an app and authorize the 
 #### Getting Keys via Python-Fitbit Helper
 
 Clone the repo [python-fitbit](https://github.com/orcasgit/python-fitbit) and install the required packages.
-`pip install -r python-fitbit\requirements\dev.txt`
+
+```sh
+pip install -r python-fitbit\requirements\dev.txt
+```
 
 Run the gather keys helper script, passing in your client id and client secret as arguments. This will launch a browser window taking you to a login screen where you can authorize your Fitbit account with your newly created app.
-`python gather_keys_oauth2.py CLIENT_ID CLIENT_SECRET`
+
+```sh
+python gather_keys_oauth2.py CLIENT_ID CLIENT_SECRET
+```
 
 Once you have logged in take a note of the data the script will print to the console.
 
-```
+```text
 TOKEN
 =====
 access_token = eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIyMkJYOVoiLCJzdWIiOiI2R0NaSksiLCJpc3MiOiJGaXRiaXQiLCJ0eXAiOiJhY2Nlc3NfdG9rZW4iLCJzY29wZXMiOiJyc29jIHJhY3QgcnNldCBybG9jIHJ3ZWkgcmhyIHJudXQgcnBybyByc2xlIiwiZXhwIjoxNjA5Mjk0OTA5LCJpYXQiOjE2MDkyNjYxMDl9.0Q8VdtKNrQeXLJ2fx1kGO993BmTCA9ncRykBnawZL-0
@@ -45,7 +51,7 @@ You will need to copy the `access_token` and `refresh_token`.
 
 To get all the data I need I do the following.
 
-```python
+```python showLineNumbers
 f = fitbit.Fitbit(client_id, client_secret, access_token=access_token, refresh_token=refresh_token)
 
 march2019 = "2019-03-25"
@@ -59,7 +65,7 @@ fdata2020 = f.time_series(STEP_ACTIVITY, base_date=march2020, end_date=november2
 
 I want to get the data in an easier form for me to work with, so I create some simple helper functions.
 
-```python
+```python showLineNumbers
 def parse_datetime(date_string, fmt="%Y-%m-%d"):
     return datetime.strptime(date_string, fmt)
 
@@ -82,7 +88,7 @@ def parse_fitbit_data(fitbit_data):
 
 I can then parse the data returned by the Fitbit API and create a single Pandas DataFrame.
 
-```python
+```python showLineNumbers
 data2019 = parse_fitbit_data(fdata2019)
 data2020 = parse_fitbit_data(fdata2020)
 
@@ -92,7 +98,7 @@ df2020 = pandas.DataFrame(data2020).set_index('datetime')
 df = pandas.concat([df2019, df2020])
 ```
 
-```
+```text
 In [13]: df
 Out[13]:
             steps        day  dayofweek     month
@@ -114,20 +120,20 @@ datetime
 
 I now just need to aggregate the steps, grouping by day of the week.
 
-```python
+```python showLineNumbers
 mean_steps_df = df.groupby([df.index.map(lambda x: x.year), 'dayofweek']).mean()
 mean_steps_df['steps'] = mean_steps_df['steps'].astype(int)
 ```
 
 I want to use the actual days of the week names rather than a number, so for that I need to modify the dataframe's index. I am sure there is a nicer way to achieve this.
 
-```python
+```python showLineNumbers
 mean_steps_df.index = pandas.MultiIndex(levels=[mean_steps_df.index.levels[0], calendar.day_name],
                                         codes=mean_steps_df.index.codes,
                                         names=mean_steps_df.index.names)
 ```
 
-```
+```text
 In [24]: mean_steps_df
 Out[24]:
                     steps
@@ -150,7 +156,7 @@ datetime dayofweek
 
 ## Analysing
 
-```python
+```python showLineNumbers
 ax = mean_steps_df.unstack(0).plot(kind='bar', grid=True, rot=20)
 ax.set_xlabel('Day')
 ax.set_ylabel('Steps')
@@ -172,8 +178,7 @@ Interestingly, the number of steps has actually decreased for Saturday. I sugges
 
 I can quickly get the data per month instead of per day to say if there any patterns. This is a bit annoying since I need to reorder the months as they will be alphabetical by default. I also will use the aggregate the steps by using the sum rather than the mean.
 
-```python
-
+```python showLineNumbers
 mean_steps_month_df = df.groupby([df.index.map(lambda x: x.year), 'month']).sum()
 mean_steps_month_df['steps'] = mean_steps_month_df['steps'].astype(int)
 mean_steps_month_df = mean_steps_month_df['steps']

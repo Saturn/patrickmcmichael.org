@@ -19,7 +19,7 @@ const posts = (await getCollection('blog', isPublished)).sort(
 	</head>
 	<body>
 		<Header home />
-		<main>
+		<main class="narrow">
 			{posts.map((post) => (
 				<article>
 					<h2>

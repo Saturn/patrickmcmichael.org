@@ -43,15 +43,15 @@ For this example Flask application I will be using [Google](https://developers.g
 
 ### Install dependencies
 
-```
-$ pip install flask flask-dance[sqla] flask-sqlalchemy blinker
+```sh
+pip install flask flask-dance[sqla] flask-sqlalchemy blinker
 ```
 
 I am using [Flask-Dance](https://github.com/singingwolfboy/flask-dance) because it is actively maintained, well documented and comes with quite a lot of built in providers.
 
 ### The Code
 
-```python
+```python title="app.py" showLineNumbers
 import os
 
 from flask import Flask, render_template, redirect, url_for
@@ -156,8 +156,7 @@ def google_logged_in(blueprint, token):
 
 ### The Template
 
-```jinja
-
+```jinja title="templates/index.j2" showLineNumbers
 <!doctype html>
 <html class="no-js" lang="">
 
@@ -209,7 +208,7 @@ def google_logged_in(blueprint, token):
 
 I will walkthrough the code in chunks.
 
-```python
+```python showLineNumbers startLineNumber=13
 os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
 
 path = os.path.dirname(os.path.realpath(__file__))
@@ -232,7 +231,7 @@ Setting the *OAUTHLIB_INSECURE_TRANSPORT* environment variable allows the OAuth 
 The rest is basic setup including the path to the sqlite database file. We will be using Flask-Login to handle the session-based logins. Setting the *login_view* here doesn't do much but if you wanted to protect certain views, you can have your app automatically redirect the user to the appropriate login page.
 
 
-```python
+```python showLineNumbers startLineNumber=29
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(256), unique=True)
@@ -250,7 +249,7 @@ We are using a separate model to store the OAuth token and related data. Using a
 The *UserMixin* adds some methods required by Flask-Login. The *OAuthConsumerMixin* adds id, provider, created_at and token columns. I have included the *provider_user_id* column which will be the users unique identifier.
 
 
-```python
+```python showLineNumbers startLineNumber=46
 google_blueprint = make_google_blueprint(
     client_id='YOUR-CLIENT-ID-HERE',
     client_secret='YOUR-CLIENT-SECRET-HERE',
@@ -269,7 +268,7 @@ Here we are using Flask-Dance's blueprint factory which we register to our app. 
 The default backend uses the Flask session object to store OAuth tokens. Here we are using the SQLAlchemy backend. There are considerations to make when choosing where exactly you store tokens. [Auth0.com](https://auth0.com/docs/security/store-tokens) have a useful article discussing this.
 
 
-```python
+```python showLineNumbers startLineNumber=59
 @app.route('/')
 def index():
     google_data = None
@@ -283,7 +282,7 @@ def index():
 
 The homepage of our application will simply display a link to login if the user has not done so already. When they are logged in, we fetch some user data (to prove we can) from the *userinfo* endpoint. We then display this data to the user.
 
-```python
+```python showLineNumbers startLineNumber=76
 @oauth_authorized.connect_via(google_blueprint)
 def google_logged_in(blueprint, token):
     resp = blueprint.session.get('/oauth2/v2/userinfo')

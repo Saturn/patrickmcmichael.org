@@ -5,6 +5,7 @@ import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import FallbackImage from '../assets/blog-placeholder-1.jpg';
 import { SITE_TITLE } from '../consts';
+import { Font } from 'astro:assets';
 
 interface Props {
 	title: string;
@@ -30,6 +31,11 @@ const { title, description, image = FallbackImage } = Astro.props;
 	href={new URL('rss.xml', Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
+
+<!-- Fonts (configured in astro.config.mjs). Preload the body and heading fonts. -->
+<Font cssVariable="--font-source-serif" preload />
+<Font cssVariable="--font-inter" preload />
+<Font cssVariable="--font-jetbrains-mono" />
 
 <!-- Theme: saved choice, else the system setting. Runs before paint to avoid a flash. -->
 <script is:inline>

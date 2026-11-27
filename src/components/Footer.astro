@@ -1,9 +1,17 @@
-<footer>&copy; {new Date().getFullYear()} Patrick McMichael</footer>
+<footer>
+	&copy; {new Date().getFullYear()} Patrick McMichael · <a href="/rss.xml">RSS</a>
+</footer>
 
 <style>
 	footer {
 		margin-top: 4rem;
 		color: var(--muted);
 		font-size: 0.9rem;
+	}
+	a {
+		color: inherit;
+	}
+	a:hover {
+		color: var(--accent);
 	}
 </style>
