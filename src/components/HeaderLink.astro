@@ -4,9 +4,12 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'a'>;
 
 const { href, class: className, ...props } = Astro.props;
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
+// Active when the link and the current page share the same top-level section
+// ("" for home), so "/blog/" stays active on "/blog/some-post/". Works with or
+// without trailing slashes.
+const firstSegment = (path: string) => path.match(/[^\/]+/)?.[0] ?? '';
+const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '/');
+const isActive = firstSegment(String(href ?? '')) === firstSegment(pathname);
 ---
 
 <a href={href} class:list={[className, { active: isActive }]} {...props}>

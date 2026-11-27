@@ -14,7 +14,13 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			// Drafts show up in `pnpm dev` but are left out of production builds
+			draft: z.boolean().default(false),
 		}),
 });
 
 export const collections = { blog };
+
+/** Posts to publish: everything in dev, only non-drafts in production builds. */
+export const isPublished = ({ data }: { data: { draft: boolean } }) =>
+	import.meta.env.DEV || !data.draft;

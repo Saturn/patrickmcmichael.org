@@ -10,7 +10,13 @@ import expressiveCode from 'astro-expressive-code';
 
 // https://astro.build/config
 export default defineConfig({
-    site: 'https://example.com',
+    site: 'https://patrickmcmichael.org',
+    trailingSlash: 'always',
+    // Old Gatsby URLs served posts at the site root
+    redirects: {
+        '/flask-google-login/': '/blog/flask-google-login/',
+        '/wfh-fitbit-steps/': '/blog/wfh-fitbit-steps/',
+    },
     integrations: [expressiveCode(), mdx(), sitemap(), preact()],
     fonts: [
         {
