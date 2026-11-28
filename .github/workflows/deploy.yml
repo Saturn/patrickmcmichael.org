@@ -12,10 +12,9 @@ on:
   # "Run workflow" button in the Actions tab, for a manual redeploy
   workflow_dispatch:
 
+# Least privilege: every job can only read the repo unless it asks for more
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deploy at a time; let a running deploy finish rather than cancelling it
 concurrency:
@@ -41,6 +40,10 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    # Only this job (GitHub's own deploy action) can publish to Pages
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
