@@ -1,0 +1,17 @@
+---
+interface Props {
+	date: Date;
+}
+
+const { date } = Astro.props;
+---
+
+<time datetime={date.toISOString()}>
+	{date.toLocaleDateString('en-GB', {
+		year: 'numeric',
+		month: 'long',
+		// Dates in frontmatter are UTC midnight; don't shift them by local time zone
+		timeZone: 'UTC',
+		day: 'numeric',
+	})}
+</time>

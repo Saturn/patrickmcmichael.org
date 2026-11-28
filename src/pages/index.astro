@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { isPublished } from '../content.config';
+
+const posts = (await getCollection('blog', isPublished)).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header home />
+		<main class="narrow">
+			{posts.map((post) => (
+				<article>
+					<h2>
+						<a href={`/blog/${post.id}/`} data-astro-prefetch="viewport">{post.data.title}</a>
+						{post.data.draft && <span class="draft">draft</span>}
+					</h2>
+					<small><FormattedDate date={post.data.pubDate} /></small>
+					<p>{post.data.description}</p>
+				</article>
+			))}
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	article {
+		margin-bottom: 2.5rem;
+	}
+	h2 {
+		margin-bottom: 0.25rem;
+		font-size: 1.6rem;
+	}
+	h2 a {
+		color: var(--accent);
+		text-decoration: none;
+	}
+	h2 a:hover {
+		text-decoration: underline;
+	}
+	small {
+		color: var(--muted);
+	}
+	p {
+		margin-top: 0.5rem;
+	}
+	.draft {
+		margin-left: 0.5rem;
+		padding: 0 0.4rem;
+		border: 1px solid currentColor;
+		border-radius: 4px;
+		color: var(--muted);
+		font-size: 0.8rem;
+		font-weight: normal;
+		vertical-align: middle;
+	}
+</style>

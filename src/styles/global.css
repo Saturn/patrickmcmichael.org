@@ -1,0 +1,231 @@
+/* Site-wide styles. Single narrow column, serif body, sans headings. */
+
+:root {
+	color-scheme: light;
+	--bg: #fbfaf8;
+	--text: #2e353f;
+	--heading: #1a1d23;
+	--muted: #6b7280;
+	--accent: #005b99;
+	--border: #e5e7eb;
+	--code-bg: #f3f4f6;
+
+	/* Font variables come from the fonts config in astro.config.mjs */
+	--font-body: var(--font-source-serif), Georgia, serif;
+	--font-heading: var(--font-inter), system-ui, sans-serif;
+	--font-mono: var(--font-jetbrains-mono), ui-monospace, Consolas, monospace;
+
+	/* Text column, and the wider lane that code blocks and .wide extras use */
+	--text-width: 46rem;
+	--wide-width: 51rem;
+}
+
+/* Set on <html> by the script in BaseHead.astro and the header toggle. */
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--bg: #16181d;
+	--text: #d4d7dd;
+	--heading: #e8eaed;
+	--muted: #9aa1ab;
+	--accent: #8ab4dc;
+	--border: #3a404a;
+	--code-bg: #262a31;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+/* Always reserve the scrollbar's space, so the layout doesn't shift sideways
+   between short pages (no scrollbar) and long ones */
+html {
+	scrollbar-gutter: stable;
+}
+
+body {
+	max-width: var(--wide-width);
+	margin: 0 auto;
+	padding: 2.5rem 1.25rem;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-body);
+	font-size: 1.0625rem;
+	line-height: 1.65;
+	overflow-wrap: break-word;
+}
+
+/* Page layout: everything sits in the text column unless it's in the wide lane. */
+header,
+footer,
+.narrow {
+	max-width: var(--text-width);
+	margin-inline: auto;
+}
+
+/* Post body: a centred text column inside the wider page. */
+.prose {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) min(100%, var(--text-width)) minmax(0, 1fr);
+}
+.prose > * {
+	grid-column: 2;
+}
+.prose > .expressive-code,
+.prose > .wide,
+.prose > p:has(> img:only-child) {
+	grid-column: 1 / -1;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin: 2.5rem 0 1rem;
+	color: var(--heading);
+	font-family: var(--font-heading);
+	line-height: 1.2;
+	/* Even line lengths, no single-word last lines */
+	text-wrap: balance;
+}
+h1 {
+	margin-top: 0;
+	font-size: 2.5rem;
+}
+h2 {
+	font-size: 1.75rem;
+}
+h3 {
+	font-size: 1.35rem;
+}
+
+p,
+ul,
+ol,
+blockquote,
+table {
+	margin: 0 0 1.5rem;
+}
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+/* "#" link hanging in the margin left of each post heading; shows on hover */
+.prose :is(h2, h3, h4, h5, h6) {
+	position: relative;
+}
+.heading-link {
+	position: absolute;
+	right: 100%;
+	padding-right: 0.2em;
+	/* Small enough to fit in the page padding on narrow screens */
+	font-size: 0.8em;
+	line-height: 1.5;
+	color: var(--muted);
+	font-weight: 400;
+	text-decoration: none;
+	opacity: 0;
+	transition: opacity 0.15s;
+}
+:is(h2, h3, h4, h5, h6):hover .heading-link {
+	opacity: 1;
+}
+.heading-link:hover {
+	color: var(--accent);
+}
+
+/* Keyboard focus: a clear ring in the accent colour */
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* Post images use the wide lane, centred, with a soft frame */
+.prose > p:has(> img:only-child) {
+	text-align: center;
+}
+.prose img {
+	border: 1px solid var(--border);
+	border-radius: 6px;
+}
+/* Dim images a little in dark mode so white charts don't glare */
+:root[data-theme='dark'] .prose img {
+	filter: brightness(0.9);
+}
+
+/* Code blocks (Expressive Code) get the same spacing as paragraphs. */
+.expressive-code {
+	margin: 0 0 1.5rem;
+}
+
+/* Inline code only; Expressive Code styles code blocks itself. */
+:not(pre) > code {
+	padding: 0.1em 0.3em;
+	background: var(--code-bg);
+	border-radius: 4px;
+	font-family: var(--font-mono);
+	font-size: 0.875em;
+}
+
+blockquote {
+	padding-left: 1rem;
+	border-left: 3px solid var(--border);
+	color: var(--muted);
+}
+
+hr {
+	margin: 2.5rem 0;
+	border: none;
+	border-top: 1px solid var(--border);
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+th,
+td {
+	padding: 0.4rem 0.6rem;
+	border-bottom: 1px solid var(--border);
+	text-align: left;
+}
+
+@media (max-width: 600px) {
+	body {
+		padding: 1.5rem 1rem;
+	}
+	h1 {
+		font-size: 2rem;
+	}
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
