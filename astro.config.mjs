@@ -13,6 +13,16 @@ import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 export default defineConfig({
     site: 'https://patrickmcmichael.org',
     trailingSlash: 'always',
+    // Fetch internal pages ahead of a click (on hover/tap by default), so navigation feels instant
+    prefetch: {
+        prefetchAll: true,
+        defaultStrategy: 'hover',
+    },
+    experimental: {
+        // In Chrome/Edge, fully render prefetched pages in the background so clicks swap
+        // in instantly (Speculation Rules API). Other browsers fall back to plain prefetch.
+        clientPrerender: true,
+    },
     redirects: {
         // The post list lives at the site root
         '/blog/': '/',

@@ -23,7 +23,7 @@ const posts = (await getCollection('blog', isPublished)).sort(
 			{posts.map((post) => (
 				<article>
 					<h2>
-						<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+						<a href={`/blog/${post.id}/`} data-astro-prefetch="viewport">{post.data.title}</a>
 						{post.data.draft && <span class="draft">draft</span>}
 					</h2>
 					<small><FormattedDate date={post.data.pubDate} /></small>
