@@ -42,14 +42,24 @@ const { title, description, image = FallbackImage } = Astro.props;
 <!-- Theme: saved choice, else the system setting. Runs before paint to avoid a flash. -->
 <script is:inline>
 	(() => {
-		let theme;
-		try {
-			theme = localStorage.getItem('theme');
-		} catch {}
-		if (theme !== 'light' && theme !== 'dark') {
-			theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-		}
-		document.documentElement.dataset.theme = theme;
+		const apply = () => {
+			let theme;
+			try {
+				theme = localStorage.getItem('theme');
+			} catch {}
+			if (theme !== 'light' && theme !== 'dark') {
+				theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			}
+			document.documentElement.dataset.theme = theme;
+		};
+		apply();
+		// A prerendered page (Chrome/Edge) ran this before it was shown, possibly before the
+		// theme was switched: check again when it's actually displayed
+		document.addEventListener('prerenderingchange', apply);
+		// Pages restored by Back/Forward keep their old state: check again
+		addEventListener('pageshow', (e) => e.persisted && apply());
+		// Switching theme in another tab updates this one too
+		addEventListener('storage', (e) => e.key === 'theme' && apply());
 	})();
 </script>
 
