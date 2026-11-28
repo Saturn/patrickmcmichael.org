@@ -88,6 +88,9 @@ const { home = false } = Astro.props;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
+		/* Same height with the big title (home) or the small link (posts),
+		   so the theme button doesn't move between pages */
+		min-height: 3rem;
 	}
 	h1 {
 		margin: 0;
