@@ -1,0 +1,49 @@
+# Build on pull requests to master (to prove the site builds).
+# Build and deploy to GitHub Pages on pushes to master (i.e. when a PR is merged).
+name: Deploy
+
+on:
+  pull_request:
+    branches: [master]
+    paths-ignore: ['README.md']
+  push:
+    branches: [master]
+    paths-ignore: ['README.md']
+  # "Run workflow" button in the Actions tab, for a manual redeploy
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; let a running deploy finish rather than cancelling it
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Installs pnpm (version from package.json) and dependencies, builds, and
+      # packages dist/ for Pages
+      - uses: withastro/action@v6
+        with:
+          node-version: 26
+          # Astro's build cache includes the content cache, which can keep stale
+          # code-block styles after an Expressive Code config change. Build fresh.
+          cache: false
+
+  deploy:
+    # Pull requests stop after the build
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
